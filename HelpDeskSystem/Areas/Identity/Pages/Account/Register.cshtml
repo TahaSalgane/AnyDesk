@@ -1,0 +1,71 @@
+@page
+@model HelpDeskSystem.Areas.Identity.Pages.Account.RegisterModel
+@{
+    ViewData["Title"] = "Register";
+    Layout = "/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container">
+    <div class="row justify-content-center align-items-center min-vh-100" style="margin-top: -5vh;">
+        <div class="col-md-6">
+            <div class="card shadow-lg border-0 p-4">
+                <div class="card-body">
+                    <div class="text-center mb-4">
+                        <div class="display-6 text-primary mb-2"><i class="bi bi-person-plus"></i></div>
+                        <h3 class="fw-bold">Create Account</h3>
+                        <p class="text-muted">Join the HelpDesk AI support platform</p>
+                    </div>
+
+                    <form id="registerForm" asp-route-returnUrl="@Model.ReturnUrl" method="post">
+                        <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-floating mb-3">
+                                    <input asp-for="Input.FirstName" class="form-control border-0 bg-light" placeholder="First Name" style="border-radius: 10px;" />
+                                    <label asp-for="Input.FirstName">First Name</label>
+                                    <span asp-validation-for="Input.FirstName" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-floating mb-3">
+                                    <input asp-for="Input.LastName" class="form-control border-0 bg-light" placeholder="Last Name" style="border-radius: 10px;" />
+                                    <label asp-for="Input.LastName">Last Name</label>
+                                    <span asp-validation-for="Input.LastName" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            <input asp-for="Input.Email" class="form-control border-0 bg-light" autocomplete="username" aria-required="true" placeholder="name@example.com" style="border-radius: 10px;" />
+                            <label asp-for="Input.Email">Email Address</label>
+                            <span asp-validation-for="Input.Email" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            <input asp-for="Input.Password" class="form-control border-0 bg-light" autocomplete="new-password" aria-required="true" placeholder="password" style="border-radius: 10px;" />
+                            <label asp-for="Input.Password">Password</label>
+                            <span asp-validation-for="Input.Password" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            <input asp-for="Input.ConfirmPassword" class="form-control border-0 bg-light" autocomplete="new-password" aria-required="true" placeholder="password" style="border-radius: 10px;" />
+                            <label asp-for="Input.ConfirmPassword">Confirm Password</label>
+                            <span asp-validation-for="Input.ConfirmPassword" class="text-danger"></span>
+                        </div>
+
+                        <button id="registerSubmit" type="submit" class="btn btn-primary w-100 py-3 fw-bold shadow-sm mb-3">Create Account</button>
+                        
+                        <div class="text-center">
+                            <p class="text-muted small">Already have an account? <a asp-page="./Login" class="fw-bold text-decoration-none">Sign In</a></p>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

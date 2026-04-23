@@ -1,0 +1,75 @@
+@model IEnumerable<HelpDeskSystem.Data.Entities.Ticket>
+@using HelpDeskSystem.Models.Enums
+
+@{
+    ViewData["Title"] = (User.IsInRole("Admin") || User.IsInRole("SupportAgent")) ? "All Tickets" : "My Tickets";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="bi bi-ticket-perforated"></i> @ViewData["Title"]</h2>
+        @if (User.IsInRole("Client"))
+        {
+            <a asp-action="Create" class="btn btn-primary"><i class="bi bi-plus-circle"></i> Create New Ticket</a>
+        }
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>ID</th>
+                        <th>Title</th>
+                        <th>Category</th>
+                        <th>Priority</th>
+                        <th>Status</th>
+                        <th>Created</th>
+                        <th>Agent</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>#@item.Id</td>
+                            <td><strong>@item.Title</strong></td>
+                            <td>@item.Category.Name</td>
+                            <td>
+                                <span class="badge @(item.Priority switch {
+                                    TicketPriority.Low => "bg-info",
+                                    TicketPriority.Normal => "bg-primary",
+                                    TicketPriority.High => "bg-warning text-dark",
+                                    TicketPriority.Urgent => "bg-danger",
+                                    _ => "bg-secondary"
+                                })">@item.Priority</span>
+                            </td>
+                            <td>
+                                <span class="badge rounded-pill @(item.Status switch {
+                                    TicketStatus.New => "bg-success",
+                                    TicketStatus.Open => "bg-primary",
+                                    TicketStatus.Pending => "bg-warning text-dark",
+                                    TicketStatus.Resolved => "bg-info",
+                                    TicketStatus.Closed => "bg-secondary",
+                                    _ => "bg-dark"
+                                })">@item.Status</span>
+                            </td>
+                            <td>@item.CreatedAt.ToShortDateString()</td>
+                            <td>@(item.Agent?.FullName ?? "Unassigned")</td>
+                            <td>
+                                <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">View</a>
+                            </td>
+                        </tr>
+                    }
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="8" class="text-center py-4 text-muted">No tickets found.</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

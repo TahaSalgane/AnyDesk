@@ -1,0 +1,14 @@
+C:\Users\taha1\Source\Repos\AnyDesk\AnyDesk\bin\Debug\net10.0\AnyDesk.exe
+C:\Users\taha1\Source\Repos\AnyDesk\AnyDesk\bin\Debug\net10.0\AnyDesk.deps.json
+C:\Users\taha1\Source\Repos\AnyDesk\AnyDesk\bin\Debug\net10.0\AnyDesk.runtimeconfig.json
+C:\Users\taha1\Source\Repos\AnyDesk\AnyDesk\bin\Debug\net10.0\AnyDesk.dll
+C:\Users\taha1\Source\Repos\AnyDesk\AnyDesk\bin\Debug\net10.0\AnyDesk.pdb
+C:\Users\taha1\Source\Repos\AnyDesk\AnyDesk\obj\Debug\net10.0\AnyDesk.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\taha1\Source\Repos\AnyDesk\AnyDesk\obj\Debug\net10.0\AnyDesk.AssemblyInfoInputs.cache
+C:\Users\taha1\Source\Repos\AnyDesk\AnyDesk\obj\Debug\net10.0\AnyDesk.AssemblyInfo.cs
+C:\Users\taha1\Source\Repos\AnyDesk\AnyDesk\obj\Debug\net10.0\AnyDesk.csproj.CoreCompileInputs.cache
+C:\Users\taha1\Source\Repos\AnyDesk\AnyDesk\obj\Debug\net10.0\AnyDesk.dll
+C:\Users\taha1\Source\Repos\AnyDesk\AnyDesk\obj\Debug\net10.0\refint\AnyDesk.dll
+C:\Users\taha1\Source\Repos\AnyDesk\AnyDesk\obj\Debug\net10.0\AnyDesk.pdb
+C:\Users\taha1\Source\Repos\AnyDesk\AnyDesk\obj\Debug\net10.0\AnyDesk.genruntimeconfig.cache
+C:\Users\taha1\Source\Repos\AnyDesk\AnyDesk\obj\Debug\net10.0\ref\AnyDesk.dll

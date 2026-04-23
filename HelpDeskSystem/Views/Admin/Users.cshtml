@@ -1,0 +1,68 @@
+@model IEnumerable<HelpDeskSystem.Models.ViewModels.UserManagementViewModel>
+
+@{
+    ViewData["Title"] = "User Management";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="bi bi-people"></i> User Management</h2>
+        <a asp-action="CreateUser" class="btn btn-success"><i class="bi bi-person-plus"></i> Add New User</a>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Full Name</th>
+                        <th>Email</th>
+                        <th>Current Role</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var user in Model)
+                    {
+                        <tr>
+                            <td>@user.FullName</td>
+                            <td>@user.Email</td>
+                            <td>
+                                <span class="badge @(user.CurrentRole switch {
+                                    "Admin" => "bg-danger",
+                                    "SupportAgent" => "bg-warning text-dark",
+                                    "Client" => "bg-info text-dark",
+                                    _ => "bg-secondary"
+                                })">@user.CurrentRole</span>
+                            </td>
+                            <td>
+                                <div class="d-flex gap-2 align-items-center">
+                                    <form asp-action="UpdateUserRole" method="post" class="d-flex gap-2">
+                                        <input type="hidden" name="userId" value="@user.UserId" />
+                                        <select name="newRole" class="form-select form-select-sm" style="width: 130px;">
+                                            @foreach (var role in user.AllRoles)
+                                            {
+                                                <option value="@role" selected="@(role == user.CurrentRole)">@role</option>
+                                            }
+                                        </select>
+                                        <button type="submit" class="btn btn-sm btn-outline-primary">Update</button>
+                                    </form>
+                                    
+                                    @if (user.Email != User.Identity?.Name)
+                                    {
+                                        <form asp-action="DeleteUser" method="post" onsubmit="return confirm('Are you sure you want to delete this user?');">
+                                            <input type="hidden" name="userId" value="@user.UserId" />
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

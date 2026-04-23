@@ -1,0 +1,173 @@
+@model HelpDeskSystem.Models.ViewModels.TicketDetailsViewModel
+@using HelpDeskSystem.Models.Enums
+
+@{
+    ViewData["Title"] = $"Ticket #{Model.Ticket.Id}";
+    var ticket = Model.Ticket;
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <!-- Ticket Info -->
+        <div class="col-md-4">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Ticket Details</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Status:</strong> 
+                        <span class="badge rounded-pill @(ticket.Status switch {
+                            TicketStatus.New => "bg-success",
+                            TicketStatus.Open => "bg-primary",
+                            TicketStatus.Pending => "bg-warning text-dark",
+                            TicketStatus.Resolved => "bg-info",
+                            TicketStatus.Closed => "bg-secondary",
+                            _ => "bg-dark"
+                        })">@ticket.Status</span>
+                    </p>
+                    <p><strong>Priority:</strong> 
+                        <span class="badge @(ticket.Priority switch {
+                            TicketPriority.Low => "bg-info",
+                            TicketPriority.Normal => "bg-primary",
+                            TicketPriority.High => "bg-warning text-dark",
+                            TicketPriority.Urgent => "bg-danger",
+                            _ => "bg-secondary"
+                        })">@ticket.Priority</span>
+                    </p>
+                    <p><strong>Category:</strong> @ticket.Category.Name</p>
+                    <p><strong>Created:</strong> @ticket.CreatedAt.ToString("g")</p>
+                    <p><strong>Client:</strong> @ticket.Client.FullName</p>
+                    <p><strong>Agent:</strong> @(ticket.Agent?.FullName ?? "Unassigned")</p>
+
+                    <hr />
+
+                    @if (User.IsInRole("Admin") || User.IsInRole("SupportAgent"))
+                    {
+                        <div class="d-grid gap-2">
+                            @if (ticket.AgentId == null)
+                            {
+                                <form asp-action="AssignToMe" method="post">
+                                    <input type="hidden" name="id" value="@ticket.Id" />
+                                    <button type="submit" class="btn btn-primary w-100">Assign to Me</button>
+                                </form>
+                            }
+                            
+                            <form asp-action="UpdateStatus" method="post">
+                                <input type="hidden" name="id" value="@ticket.Id" />
+                                <div class="input-group">
+                                    <select name="status" class="form-select form-select-sm">
+                                        @foreach (var status in Enum.GetValues<TicketStatus>())
+                                        {
+                                            <option value="@status" selected="@(status == ticket.Status)">@status</option>
+                                        }
+                                    </select>
+                                    <button type="submit" class="btn btn-sm btn-outline-secondary">Update</button>
+                                </div>
+                            </form>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Chat / Messages -->
+        <div class="col-md-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">@ticket.Title</h5>
+                    <a asp-action="Index" class="btn btn-sm btn-outline-secondary">Back to List</a>
+                </div>
+                <div class="card-body bg-light" style="height: 400px; overflow-y: auto;" id="messageList">
+                    <div class="mb-4">
+                        <div class="p-3 bg-white border rounded shadow-sm">
+                            <p class="mb-0">@ticket.Description</p>
+                        </div>
+                        <small class="text-muted">Original issue description</small>
+                    </div>
+
+                    @foreach (var msg in ticket.Messages.OrderBy(m => m.SentAt))
+                    {
+                        var isMe = msg.SenderId == Model.CurrentUserId;
+                        <div class="d-flex @(isMe ? "justify-content-end" : "justify-content-start") mb-3">
+                            <div class="p-3 rounded shadow-sm @(isMe ? "bg-primary text-white" : "bg-white")" style="max-width: 80%;">
+                                <div class="d-flex justify-content-between mb-1">
+                                    <small class="fw-bold me-3">@msg.Sender.FullName</small>
+                                    <small class="@(isMe ? "text-white-50" : "text-muted")">@msg.SentAt.ToString("t")</small>
+                                </div>
+                                <p class="mb-0">@msg.MessageBody</p>
+                            </div>
+                        </div>
+                    }
+                </div>
+                <div class="card-footer bg-white">
+                    <form id="messageForm" asp-action="AddMessage" method="post">
+                        <input type="hidden" name="ticketId" value="@ticket.Id" />
+                        <div class="input-group">
+                            <input type="text" id="messageInput" name="messageBody" class="form-control" placeholder="Type your message here..." required />
+                            <button type="submit" class="btn btn-primary">Send</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/6.0.1/signalr.min.js"></script>
+    <script>
+        var ticketId = @Model.Ticket.Id;
+        var currentUserId = "@Model.CurrentUserId";
+
+        var connection = new signalR.HubConnectionBuilder()
+            .withUrl("/ticketHub")
+            .build();
+
+        connection.on("ReceiveMessage", function (senderId, senderName, messageBody, sentAt) {
+            var isMe = senderId === currentUserId;
+            var messageHtml = `
+                <div class="d-flex ${isMe ? 'justify-content-end' : 'justify-content-start'} mb-3">
+                    <div class="p-3 rounded shadow-sm ${isMe ? 'bg-primary text-white' : 'bg-white'}" style="max-width: 80%;">
+                        <div class="d-flex justify-content-between mb-1">
+                            <small class="fw-bold me-3">${senderName}</small>
+                            <small class="${isMe ? 'text-white-50' : 'text-muted'}">${sentAt}</small>
+                        </div>
+                        <p class="mb-0">${messageBody}</p>
+                    </div>
+                </div>`;
+            
+            $("#messageList").append(messageHtml);
+            var messageList = document.getElementById("messageList");
+            messageList.scrollTop = messageList.scrollHeight;
+        });
+
+        connection.start().then(function () {
+            connection.invoke("JoinTicketGroup", ticketId).catch(function (err) {
+                return console.error(err.toString());
+            });
+        }).catch(function (err) {
+            return console.error(err.toString());
+        });
+
+        $("#messageForm").on("submit", function (e) {
+            e.preventDefault();
+            var form = $(this);
+            var message = $("#messageInput").val();
+            if (!message) return;
+
+            $.ajax({
+                url: form.attr("action"),
+                type: "POST",
+                data: form.serialize(),
+                headers: { "X-Requested-With": "XMLHttpRequest" },
+                success: function () {
+                    $("#messageInput").val("");
+                }
+            });
+        });
+
+        // Scroll to bottom of message list on load
+        var messageList = document.getElementById("messageList");
+        messageList.scrollTop = messageList.scrollHeight;
+    </script>
+}

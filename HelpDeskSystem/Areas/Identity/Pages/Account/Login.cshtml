@@ -1,0 +1,57 @@
+@page
+@model HelpDeskSystem.Areas.Identity.Pages.Account.LoginModel
+
+@{
+    ViewData["Title"] = "Log in";
+    Layout = "/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container">
+    <div class="row justify-content-center align-items-center min-vh-100" style="margin-top: -10vh;">
+        <div class="col-md-5">
+            <div class="card shadow-lg border-0 p-4">
+                <div class="card-body">
+                    <div class="text-center mb-4">
+                        <div class="display-6 text-primary mb-2"><i class="bi bi-headset"></i></div>
+                        <h3 class="fw-bold">Welcome Back</h3>
+                        <p class="text-muted">Login to your HelpDesk AI account</p>
+                    </div>
+
+                    <form id="account" method="post">
+                        <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+                        
+                        <div class="form-floating mb-3">
+                            <input asp-for="Input.Email" class="form-control border-0 bg-light" autocomplete="username" aria-required="true" placeholder="name@example.com" style="border-radius: 10px;" />
+                            <label asp-for="Input.Email" class="form-label">Email Address</label>
+                            <span asp-validation-for="Input.Email" class="text-danger"></span>
+                        </div>
+                        
+                        <div class="form-floating mb-3">
+                            <input asp-for="Input.Password" class="form-control border-0 bg-light" autocomplete="current-password" aria-required="true" placeholder="password" style="border-radius: 10px;" />
+                            <label asp-for="Input.Password" class="form-label">Password</label>
+                            <span asp-validation-for="Input.Password" class="text-danger"></span>
+                        </div>
+
+                        <div class="checkbox mb-3 d-flex justify-content-between">
+                            <label asp-for="Input.RememberMe" class="form-label small text-muted">
+                                <input class="form-check-input me-1" asp-for="Input.RememberMe" />
+                                @Html.DisplayNameFor(m => m.Input.RememberMe)
+                            </label>
+                            <a id="forgot-password" asp-page="./ForgotPassword" class="small text-decoration-none">Forgot password?</a>
+                        </div>
+
+                        <button id="login-submit" type="submit" class="btn btn-primary w-100 py-3 fw-bold shadow-sm mb-3">Sign In</button>
+                        
+                        <div class="text-center">
+                            <p class="text-muted small">Don't have an account? <a asp-page="./Register" asp-route-returnUrl="@Model.ReturnUrl" class="fw-bold text-decoration-none">Create one now</a></p>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

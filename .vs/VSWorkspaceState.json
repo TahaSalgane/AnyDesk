@@ -1,0 +1,13 @@
+{
+  "ExpandedNodes": [
+    "",
+    "\\AnyDesk",
+    "\\HelpDeskSystem",
+    "\\HelpDeskSystem\\Data",
+    "\\HelpDeskSystem\\Data\\Entities",
+    "\\HelpDeskSystem\\Migrations",
+    "\\HelpDeskSystem\\Models",
+    "\\HelpDeskSystem\\Models\\Enums"
+  ],
+  "PreviewInSolutionExplorer": false
+}
